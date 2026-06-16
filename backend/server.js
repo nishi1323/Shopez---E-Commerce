@@ -1,17 +1,70 @@
+
 const express = require("express");
 const cors = require("cors");
+const dotenv = require("dotenv");
 
+const connectDB = require("./config/db");
+const authRoutes = require("./routes/authRoutes");
+const protect = require("./middleware/authMiddleware");
+const productRoutes = require("./routes/productRoutes");
+const cartRoutes = require("./routes/cartRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+
+// Load environment variables
+dotenv.config();
+
+// Connect MongoDB
+connectDB();
+
+// Create Express app
 const app = express();
 
+// Middleware
 app.use(cors());
 app.use(express.json());
 
-app.get("/", (req, res) => {
-    res.send("ShopEZ Backend Running");
+// Routes
+app.use("/api/auth", authRoutes);
+
+app.use("/api/products", productRoutes);
+
+app.use("/api/cart", cartRoutes);
+
+app.use("/api/orders", orderRoutes);
+
+// Protected Route
+app.get("/api/profile", protect, (req, res) => {
+
+    res.json({
+
+        message: "Protected Route Accessed",
+
+        user: req.user
+
+    });
+
 });
 
-const PORT = 5000;
+// Test Route
+app.get("/", (req, res) => {
 
+    res.send("ShopEZ Backend Running 🚀");
+
+});
+
+// Cart Test Route
+app.get("/api/cart/test", (req, res) => {
+
+    res.send("Cart Route Working");
+
+});
+
+// Port
+const PORT = process.env.PORT || 5000;
+
+// Start Server
 app.listen(PORT, () => {
+
     console.log(`Server running on port ${PORT}`);
+
 });
