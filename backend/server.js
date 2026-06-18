@@ -9,6 +9,7 @@ const protect = require("./middleware/authMiddleware");
 const productRoutes = require("./routes/productRoutes");
 const cartRoutes = require("./routes/cartRoutes");
 const orderRoutes = require("./routes/orderRoutes");
+const adminRoutes = require("./routes/adminRoutes");
 
 // Load environment variables
 dotenv.config();
@@ -31,6 +32,8 @@ app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
 
 app.use("/api/orders", orderRoutes);
+
+app.use("/api/admin", adminRoutes);
 
 // Protected Route
 app.get("/api/profile", protect, (req, res) => {
@@ -56,6 +59,12 @@ app.get("/", (req, res) => {
 app.get("/api/cart/test", (req, res) => {
 
     res.send("Cart Route Working");
+
+});
+
+app.get("/api/admin/test", (req, res) => {
+
+    res.send("Admin Route Working");
 
 });
 

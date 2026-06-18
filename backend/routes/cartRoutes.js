@@ -10,20 +10,42 @@ const {
 
     getCart,
 
-    updateCartItem,
+    updateCartQuantity,
 
-    removeCartItem
+    removeFromCart
 
 } = require("../controllers/cartController");
 
+// Protect all cart routes
+
 router.use(protect);
+
+// Add product to cart
 
 router.post("/", addToCart);
 
+// Get user cart
+
 router.get("/", getCart);
 
-router.put("/:productId", updateCartItem);
+// Update quantity
 
-router.delete("/:productId", removeCartItem);
+router.put(
+
+    "/:productId",
+
+    updateCartQuantity
+
+);
+
+// Remove product from cart
+
+router.delete(
+
+    "/:productId",
+
+    removeFromCart
+
+);
 
 module.exports = router;

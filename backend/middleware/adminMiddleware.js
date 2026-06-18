@@ -1,14 +1,22 @@
 const admin = (req, res, next) => {
 
-    if (req.user && req.user.role === "ADMIN") {
+    if (
+
+        req.user &&
+
+        req.user.role === "ADMIN"
+
+    ) {
 
         next();
 
-    } else {
+    }
 
-        return res.status(403).json({
+    else {
 
-            message: "Access Denied. Admin Only."
+        res.status(403).json({
+
+            message: "Admin Access Denied"
 
         });
 

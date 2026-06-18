@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import axios from "axios";
@@ -35,7 +34,9 @@ function Login() {
 
             );
 
-            // Save token
+            console.log(response.data);
+
+            // Save JWT Token
 
             localStorage.setItem(
 
@@ -45,21 +46,39 @@ function Login() {
 
             );
 
+            // Save User
+
             localStorage.setItem(
 
                 "user",
 
-                JSON.stringify(response.data.user)
+                JSON.stringify(
+
+                    response.data.user
+
+                )
 
             );
 
-            setMessage("Login Successful");
+            setMessage(
+
+                "Login Successful"
+
+            );
+
+            // Redirect
 
             navigate("/");
 
         }
 
         catch (error) {
+
+            console.log(
+
+                error.response?.data
+
+            );
 
             setMessage(
 
@@ -70,29 +89,6 @@ function Login() {
             );
 
         }
-        const response = await axios.post(
-
-    "http://localhost:5000/api/auth/login",
-
-    {
-
-        email,
-
-        password
-
-    }
-
-);
-
-console.log(response.data);
-
-localStorage.setItem(
-
-    "token",
-
-    response.data.token
-
-);
 
     };
 
@@ -100,7 +96,11 @@ localStorage.setItem(
 
         <div className="container mt-5">
 
-            <h2>Login</h2>
+            <h2>
+
+                Login
+
+            </h2>
 
             {
 
@@ -134,7 +134,11 @@ localStorage.setItem(
 
                         onChange={(e) =>
 
-                            setEmail(e.target.value)
+                            setEmail(
+
+                                e.target.value
+
+                            )
 
                         }
 
@@ -162,7 +166,11 @@ localStorage.setItem(
 
                         onChange={(e) =>
 
-                            setPassword(e.target.value)
+                            setPassword(
+
+                                e.target.value
+
+                            )
 
                         }
 

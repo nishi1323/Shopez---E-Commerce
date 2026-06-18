@@ -1,6 +1,6 @@
 const Cart = require("../models/Cart");
 
-// Add to Cart
+// Add Product to Cart
 
 const addToCart = async (req, res) => {
 
@@ -10,9 +10,13 @@ const addToCart = async (req, res) => {
 
         const userId = req.user.id;
 
-        let cart = await Cart.findOne({ user: userId });
+        let cart = await Cart.findOne({
 
-        // If cart doesn't exist, create one
+            user: userId
+
+        });
+
+        // Create cart if it doesn't exist
 
         if (!cart) {
 
@@ -30,7 +34,9 @@ const addToCart = async (req, res) => {
 
         const existingProduct = cart.products.find(
 
-            item => item.product.toString() === productId
+            item =>
+
+                item.product.toString() === productId
 
         );
 
@@ -77,7 +83,7 @@ const addToCart = async (req, res) => {
 };
 
 
-// Get Cart
+// Get User Cart
 
 const getCart = async (req, res) => {
 
@@ -90,7 +96,6 @@ const getCart = async (req, res) => {
             user: userId
 
         }).populate("products.product");
-
 
         if (!cart) {
 
@@ -117,15 +122,19 @@ const getCart = async (req, res) => {
     }
 
 };
-const updateCartItem = async (req, res) => {
+
+
+// Update Quantity
+
+const updateCartQuantity = async (req, res) => {
 
     try {
-
-        const userId = req.user.id;
 
         const { quantity } = req.body;
 
         const { productId } = req.params;
+
+        const userId = req.user.id;
 
         const cart = await Cart.findOne({
 
@@ -143,13 +152,15 @@ const updateCartItem = async (req, res) => {
 
         }
 
-        const cartItem = cart.products.find(
+        const item = cart.products.find(
 
-            item => item.product.toString() === productId
+            item =>
+
+                item.product.toString() === productId
 
         );
 
-        if (!cartItem) {
+        if (!item) {
 
             return res.status(404).json({
 
@@ -159,13 +170,13 @@ const updateCartItem = async (req, res) => {
 
         }
 
-        cartItem.quantity = quantity;
+        item.quantity = quantity;
 
         await cart.save();
 
         res.status(200).json({
 
-            message: "Cart updated successfully",
+            message: "Quantity updated",
 
             cart
 
@@ -184,13 +195,17 @@ const updateCartItem = async (req, res) => {
     }
 
 };
-const removeCartItem = async (req, res) => {
+
+
+// Remove Product from Cart
+
+const removeFromCart = async (req, res) => {
 
     try {
 
-        const userId = req.user.id;
-
         const { productId } = req.params;
+
+        const userId = req.user.id;
 
         const cart = await Cart.findOne({
 
@@ -210,7 +225,9 @@ const removeCartItem = async (req, res) => {
 
         cart.products = cart.products.filter(
 
-            item => item.product.toString() !== productId
+            item =>
+
+                item.product.toString() !== productId
 
         );
 
@@ -238,14 +255,15 @@ const removeCartItem = async (req, res) => {
 
 };
 
+
 module.exports = {
 
     addToCart,
 
     getCart,
 
-    updateCartItem,
+    updateCartQuantity,
 
-    removeCartItem
+    removeFromCart
 
 };

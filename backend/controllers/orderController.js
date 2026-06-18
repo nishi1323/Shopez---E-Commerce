@@ -2,6 +2,8 @@ const Order = require("../models/Order");
 
 const Cart = require("../models/Cart");
 
+// Place Order
+
 const placeOrder = async (req, res) => {
 
     try {
@@ -26,19 +28,23 @@ const placeOrder = async (req, res) => {
 
         let totalAmount = 0;
 
-        const items = cart.products.map(item => {
+        const items = [];
 
-            totalAmount += item.product.price * item.quantity;
+        for (const item of cart.products) {
 
-            return {
+            totalAmount +=
+
+                item.product.price * item.quantity;
+
+            items.push({
 
                 product: item.product._id,
 
                 quantity: item.quantity
 
-            };
+            });
 
-        });
+        }
 
         const order = await Order.create({
 
@@ -50,7 +56,7 @@ const placeOrder = async (req, res) => {
 
         });
 
-        // Clear Cart
+        // Clear cart after order placement
 
         cart.products = [];
 
@@ -78,8 +84,54 @@ const placeOrder = async (req, res) => {
 
 };
 
+
+// Get Logged-in User Orders
+
+const getUserOrders = async (req, res) => {
+
+    try {
+
+        const userId = req.user.id;
+
+        const orders = await Order.find({
+
+            user: userId
+
+        })
+
+        .populate("items.product")
+
+        .sort({
+
+            createdAt: -1
+
+        });
+
+        res.status(200).json(
+
+            orders
+
+        );
+
+    }
+
+    catch (error) {
+
+        res.status(500).json({
+
+            message: error.message
+
+        });
+
+    }
+
+};
+
+
 module.exports = {
 
-    placeOrder
+    placeOrder,
+
+    getUserOrders
 
 };

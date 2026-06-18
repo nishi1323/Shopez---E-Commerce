@@ -1,3 +1,4 @@
+
 const User = require("../models/User");
 
 const bcrypt = require("bcryptjs");
@@ -5,36 +6,45 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
 
-// REGISTER
+// ================= REGISTER =================
 
-const registerUser = async (req,res)=>{
+const registerUser = async (req, res) => {
 
-    try{
+    try {
 
-        const {name,email,password} = req.body;
+        const { name, email, password } = req.body;
 
-        // Check user exists
+        // Check if user already exists
 
-        const existingUser = await User.findOne({email});
+        const existingUser = await User.findOne({
 
-        if(existingUser){
+            email
+
+        });
+
+        if (existingUser) {
 
             return res.status(400).json({
 
-                message:"User already exists"
+                message: "User already exists"
 
             });
 
         }
 
-        // Hash Password
+        // Hash password
 
         const salt = await bcrypt.genSalt(10);
 
-        const hashedPassword = await bcrypt.hash(password,salt);
+        const hashedPassword = await bcrypt.hash(
 
+            password,
 
-        // Create User
+            salt
+
+        );
+
+        // Create user
 
         const user = await User.create({
 
@@ -42,27 +52,35 @@ const registerUser = async (req,res)=>{
 
             email,
 
-            password:hashedPassword
+            password: hashedPassword
 
         });
-
 
         res.status(201).json({
 
-            message:"User Registered Successfully",
+            message: "User Registered Successfully",
 
-            user
+            user: {
+
+                _id: user._id,
+
+                name: user.name,
+
+                email: user.email,
+
+                role: user.role
+
+            }
 
         });
 
-
     }
 
-    catch(error){
+    catch (error) {
 
         res.status(500).json({
 
-            message:error.message
+            message: error.message
 
         });
 
@@ -71,49 +89,67 @@ const registerUser = async (req,res)=>{
 };
 
 
-// LOGIN
+// ================= LOGIN =================
 
-const loginUser = async(req,res)=>{
+const loginUser = async (req, res) => {
 
-    try{
+    try {
 
-        const {email,password} = req.body;
+        const {
 
-        const user = await User.findOne({email});
+            email,
 
-        if(!user){
+            password
+
+        } = req.body;
+
+        // Find user
+
+        const user = await User.findOne({
+
+            email
+
+        });
+
+        if (!user) {
 
             return res.status(400).json({
 
-                message:"Invalid Credentials"
+                message: "Invalid Credentials"
 
             });
 
         }
 
+        // Compare password
 
-        const isMatch = await bcrypt.compare(password,user.password);
+        const isMatch = await bcrypt.compare(
 
-        if(!isMatch){
+            password,
+
+            user.password
+
+        );
+
+        if (!isMatch) {
 
             return res.status(400).json({
 
-                message:"Invalid Credentials"
+                message: "Invalid Credentials"
 
             });
 
         }
 
-
-        // Generate Token
+        // Generate JWT Token
 
         const token = jwt.sign(
 
             {
 
-                id:user._id,
+                id: user._id,
 
-                role:user.role
+                role: user.role
 
             },
 
@@ -121,31 +157,41 @@ const loginUser = async(req,res)=>{
 
             {
 
-                expiresIn:"1d"
+                expiresIn: "1d"
 
             }
 
         );
 
+        // Send response
 
         res.status(200).json({
 
-            message:"Login Successful",
+            message: "Login Successful",
 
             token,
 
-            user
+            user: {
+
+                _id: user._id,
+
+                name: user.name,
+
+                email: user.email,
+
+                role: user.role
+
+            }
 
         });
 
-
     }
 
-    catch(error){
+    catch (error) {
 
         res.status(500).json({
 
-            message:error.message
+            message: error.message
 
         });
 
